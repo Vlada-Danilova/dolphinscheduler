@@ -408,20 +408,42 @@ class TaskInstanceApiSpecTest {
                 "taskGroupPriority", "retryTimes", "pid", "maxRetryTimes", "retryInterval", "executorId", "delayTime",
                 "dryRun", "taskGroupId", "cpuQuota", "memoryMax");
         assertIntegers(schema, "TaskInstance", "int64", "projectCode", "taskCode", "environmentCode");
-        assertStrings(schema, "TaskInstance", "name", "taskType", "workflowInstanceName", "processDefinitionName",
-                "firstSubmitTime", "submitTime", "startTime", "endTime", "host", "executePath", "logPath", "appLink",
-                "duration", "workerGroup", "environmentConfig", "varPool", "executorName", "taskParams");
+        assertStrings(schema, "TaskInstance", "name", "taskType", "workflowInstanceName", "firstSubmitTime",
+                "submitTime", "startTime", "endTime", "host", "appLink", "duration", "workerGroup", "executorName");
+        // The paging query selects only the columns of listSql, so these strings are always null in the answer.
+        for (String name : Arrays.asList("processDefinitionName", "executePath", "logPath", "environmentConfig",
+                "varPool", "taskParams")) {
+            assertTypeOrNull(rawProperty(resolve(schema), name), "string", "TaskInstance." + name);
+        }
         assertEnum(schema, "TaskInstance", "state", TASK_EXECUTION_STATUS);
         for (String name : Arrays.asList("alertFlag", "flag")) {
             assertThat(flagValues(rawProperty(resolve(schema), name))).as("TaskInstance." + name).containsExactlyInAnyOrderElementsOf(FLAG);
         }
         assertEnum(schema, "TaskInstance", "taskInstancePriority", PRIORITY);
-        assertEnum(schema, "TaskInstance", "workflowInstancePriority", PRIORITY);
-        assertEnum(schema, "TaskInstance", "taskExecuteType", TASK_EXECUTE_TYPE);
-        // The WorkflowInstance, WorkflowDefinition and TaskDefinition entities are JSON objects.
-        for (String name : Arrays.asList("workflowInstance", "workflowDefinition", "taskDefine")) {
-            assertThat(types(props.get(name))).as("TaskInstance." + name).contains("object");
+        // The paging query does not select the priority of the workflow instance either, so it is always null.
+        JsonNode workflowPriority = rawProperty(resolve(schema), "workflowInstancePriority");
+        if (!isNullOnly(workflowPriority)) {
+            assertEnum(schema, "TaskInstance", "workflowInstancePriority", PRIORITY);
         }
+        assertEnum(schema, "TaskInstance", "taskExecuteType", TASK_EXECUTE_TYPE);
+        // The WorkflowInstance, WorkflowDefinition and TaskDefinition entities are JSON objects. The paging query
+        // does not fill them, so the answer always has null there.
+        for (String name : Arrays.asList("workflowInstance", "workflowDefinition", "taskDefine")) {
+            assertTypeOrNull(props.get(name), "object", "TaskInstance." + name);
+        }
+    }
+
+    /** The property has the type of its Java field, or it states the only value that the paging query gives: null. */
+    private static void assertTypeOrNull(JsonNode property, String type, String what) {
+        if (!isNullOnly(property)) {
+            assertThat(types(property)).as(what).contains(type);
+        }
+    }
+
+    /** The schema allows null and nothing else. */
+    private static boolean isNullOnly(JsonNode property) {
+        Set<String> found = types(property);
+        return found.size() == 1 && found.contains("null");
     }
 
     // ---- Schemas ----
