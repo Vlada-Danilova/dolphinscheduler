@@ -1,0 +1,270 @@
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+openapi: 3.1.0
+info:
+  title: Apache DolphinScheduler Api Docs
+  description: Apache DolphinScheduler Api Docs
+  version: 3.3.0
+servers:
+  - url: http://localhost:12345/dolphinscheduler
+security:
+  - token: []
+tags:
+  - name: RESOURCES_TAG
+paths:
+  /resources:
+    post:
+      tags:
+        - RESOURCES_TAG
+      summary: uploadFile
+      description: CREATE_FILE
+      operationId: createFile
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - type
+                - name
+                - file
+                - currentDir
+              properties:
+                type:
+                  $ref: '#/components/schemas/ResourceType'
+                name:
+                  type: string
+                file:
+                  type: string
+                  format: binary
+                currentDir:
+                  type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultVoid'
+    put:
+      tags:
+        - RESOURCES_TAG
+      summary: updateResource
+      description: UPDATE_RESOURCE_NOTES
+      operationId: updateResource
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - fullName
+                - name
+              properties:
+                fullName:
+                  type: string
+                name:
+                  type: string
+                file:
+                  type: string
+                  format: binary
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+                - fullName
+                - name
+              properties:
+                fullName:
+                  type: string
+                name:
+                  type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultVoid'
+    delete:
+      tags:
+        - RESOURCES_TAG
+      summary: deleteResource
+      description: DELETE_RESOURCE_BY_ID_NOTES
+      operationId: deleteResource
+      parameters:
+        - name: fullName
+          in: query
+          description: RESOURCE_FULLNAME
+          required: true
+          schema:
+            type: string
+            example: file:////tmp/dolphinscheduler/storage/default/resources/demo.sql
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultVoid'
+  /resources/directory:
+    post:
+      tags:
+        - RESOURCES_TAG
+      summary: createDirectory
+      description: CREATE_RESOURCE_NOTES
+      operationId: createDirectory
+      parameters:
+        - name: type
+          in: query
+          description: RESOURCE_TYPE
+          required: true
+          schema:
+            $ref: '#/components/schemas/ResourceType'
+        - name: name
+          in: query
+          description: RESOURCE_NAME
+          required: true
+          schema:
+            type: string
+        - name: currentDir
+          in: query
+          description: RESOURCE_CURRENT_DIR
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultVoid'
+  /resources/view:
+    get:
+      tags:
+        - RESOURCES_TAG
+      summary: viewResource
+      description: VIEW_RESOURCE_BY_ID_NOTES
+      operationId: viewResource
+      parameters:
+        - name: fullName
+          in: query
+          description: RESOURCE_FULL_NAME
+          required: true
+          schema:
+            type: string
+            example: tenant/1.png
+        - name: skipLineNum
+          in: query
+          description: SKIP_LINE_NUM
+          required: true
+          schema:
+            type: integer
+            format: int32
+            example: 100
+        - name: limit
+          in: query
+          description: LIMIT
+          required: true
+          schema:
+            type: integer
+            format: int32
+            example: 100
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultFetchFileContentResponse'
+  /resources/download:
+    get:
+      tags:
+        - RESOURCES_TAG
+      summary: downloadResource
+      description: DOWNLOAD_RESOURCE_NOTES
+      operationId: downloadResource
+      parameters:
+        - name: fullName
+          in: query
+          description: RESOURCE_FULLNAME
+          required: true
+          schema:
+            type: string
+            example: test/
+      responses:
+        '200':
+          description: Resource file
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+components:
+  securitySchemes:
+    token:
+      type: apiKey
+      description: DolphinScheduler access token
+      name: token
+      in: header
+  schemas:
+    ResourceType:
+      type: string
+      enum:
+        - FILE
+        - ALL
+    ResultVoid:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        msg:
+          type: string
+        data:
+          type: 'null'
+        success:
+          type: boolean
+        failed:
+          type: boolean
+    ResultFetchFileContentResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/FetchFileContentResponse'
+        success:
+          type: boolean
+        failed:
+          type: boolean
+    FetchFileContentResponse:
+      type: object
+      properties:
+        content:
+          type: string
