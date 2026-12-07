@@ -1,0 +1,704 @@
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+openapi: 3.1.0
+info:
+  title: Apache DolphinScheduler Api Docs
+  description: Apache DolphinScheduler Api Docs
+  # The API server reads the version from the t_ds_version table at runtime.
+  version: 3.3.0
+servers:
+  - url: http://localhost:12345/dolphinscheduler
+security:
+  - token: []
+tags:
+  - name: SCHEDULE_TAG
+paths:
+  /projects/{projectCode}/schedules:
+    get:
+      tags:
+        - SCHEDULE_TAG
+      summary: queryScheduleListPaging
+      description: QUERY_SCHEDULE_LIST_PAGING_NOTES
+      operationId: queryScheduleListPaging
+      parameters:
+        - $ref: '#/components/parameters/projectCode'
+        - name: workflowDefinitionCode
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: 0
+        - name: searchVal
+          in: query
+          description: SEARCH_VAL
+          required: false
+          schema:
+            type: string
+        - name: pageNo
+          in: query
+          description: PAGE_NO
+          required: true
+          schema:
+            type: integer
+            format: int32
+          example: 1
+        - name: pageSize
+          in: query
+          description: PAGE_SIZE
+          required: true
+          schema:
+            type: integer
+            format: int32
+          example: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultPageInfoScheduleVO'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags:
+        - SCHEDULE_TAG
+      summary: createSchedule
+      description: CREATE_SCHEDULE_NOTES
+      operationId: createSchedule
+      parameters:
+        - $ref: '#/components/parameters/projectCode'
+        - name: workflowDefinitionCode
+          in: query
+          description: WORKFLOW_DEFINITION_CODE
+          required: true
+          schema:
+            type: integer
+            format: int64
+          example: 100
+        - name: schedule
+          in: query
+          description: SCHEDULE
+          required: true
+          schema:
+            type: string
+          example: "{'startTime':'2019-06-10 00:00:00','endTime':'2019-06-13 00:00:00','timezoneId':'America/Phoenix','crontab':'0 0 3/6 * * ? *'}"
+        - name: warningType
+          in: query
+          description: WARNING_TYPE
+          required: false
+          schema:
+            $ref: '#/components/schemas/WarningType'
+            default: NONE
+        - name: warningGroupId
+          in: query
+          description: WARNING_GROUP_ID
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 1
+          example: 100
+        - name: failureStrategy
+          in: query
+          description: FAILURE_STRATEGY
+          required: false
+          schema:
+            $ref: '#/components/schemas/FailureStrategy'
+            default: CONTINUE
+        - name: workerGroup
+          in: query
+          description: WORKER_GROUP
+          required: false
+          schema:
+            type: string
+            default: default
+          example: default
+        - name: tenantCode
+          in: query
+          description: TENANT_CODE
+          required: false
+          schema:
+            type: string
+            default: default
+          example: default
+        - name: environmentCode
+          in: query
+          description: ENVIRONMENT_CODE
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: -1
+        - name: workflowInstancePriority
+          in: query
+          description: WORKFLOW_INSTANCE_PRIORITY
+          required: false
+          schema:
+            $ref: '#/components/schemas/Priority'
+            default: MEDIUM
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultSchedule'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /projects/{projectCode}/schedules/{id}:
+    put:
+      tags:
+        - SCHEDULE_TAG
+      summary: updateSchedule
+      description: UPDATE_SCHEDULE_NOTES
+      operationId: updateSchedule
+      parameters:
+        - $ref: '#/components/parameters/projectCode'
+        - $ref: '#/components/parameters/scheduleId'
+        - name: schedule
+          in: query
+          description: SCHEDULE
+          required: true
+          schema:
+            type: string
+          example: '{"startTime":"1996-08-08 00:00:00","endTime":"2200-08-08 00:00:00","timezoneId":"America/Phoenix","crontab":"0 0 3/6 * * ? *"}'
+        - name: warningType
+          in: query
+          description: WARNING_TYPE
+          required: false
+          schema:
+            $ref: '#/components/schemas/WarningType'
+            default: NONE
+        - name: warningGroupId
+          in: query
+          description: WARNING_GROUP_ID
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 1
+          example: 100
+        - name: failureStrategy
+          in: query
+          description: FAILURE_STRATEGY
+          required: false
+          schema:
+            $ref: '#/components/schemas/FailureStrategy'
+            default: END
+        - name: workerGroup
+          in: query
+          description: WORKER_GROUP
+          required: false
+          schema:
+            type: string
+            default: default
+          example: default
+        - name: tenantCode
+          in: query
+          description: TENANT_CODE
+          required: false
+          schema:
+            type: string
+            default: default
+          example: default
+        - name: environmentCode
+          in: query
+          description: ENVIRONMENT_CODE
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: -1
+        - name: workflowInstancePriority
+          in: query
+          description: WORKFLOW_INSTANCE_PRIORITY
+          required: false
+          schema:
+            $ref: '#/components/schemas/Priority'
+            default: MEDIUM
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultSchedule'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags:
+        - SCHEDULE_TAG
+      summary: deleteScheduleById
+      description: DELETE_SCHEDULE_NOTES
+      operationId: deleteScheduleById
+      parameters:
+        - $ref: '#/components/parameters/projectCode'
+        - $ref: '#/components/parameters/scheduleId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /projects/{projectCode}/schedules/{id}/online:
+    post:
+      tags:
+        - SCHEDULE_TAG
+      summary: online
+      description: ONLINE_SCHEDULE_NOTES
+      operationId: publishScheduleOnline
+      parameters:
+        - $ref: '#/components/parameters/projectCode'
+        - $ref: '#/components/parameters/scheduleId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultBoolean'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /projects/{projectCode}/schedules/{id}/offline:
+    post:
+      tags:
+        - SCHEDULE_TAG
+      summary: offline
+      description: OFFLINE_SCHEDULE_NOTES
+      operationId: offlineSchedule
+      parameters:
+        - $ref: '#/components/parameters/projectCode'
+        - $ref: '#/components/parameters/scheduleId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultBoolean'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /projects/{projectCode}/schedules/list:
+    post:
+      tags:
+        - SCHEDULE_TAG
+      summary: queryScheduleList
+      description: QUERY_SCHEDULE_LIST_NOTES
+      operationId: queryScheduleList
+      parameters:
+        - $ref: '#/components/parameters/projectCode'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultListScheduleVO'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /projects/{projectCode}/schedules/preview:
+    post:
+      tags:
+        - SCHEDULE_TAG
+      summary: previewSchedule
+      description: PREVIEW_SCHEDULE_NOTES
+      operationId: previewSchedule
+      parameters:
+        - $ref: '#/components/parameters/projectCode'
+        - name: schedule
+          in: query
+          description: SCHEDULE
+          required: true
+          schema:
+            type: string
+          example: "{'startTime':'2019-06-10 00:00:00','endTime':'2019-06-13 00:00:00','crontab':'0 0 3/6 * * ? *'}"
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultListString'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /projects/{projectCode}/schedules/update/{code}:
+    put:
+      tags:
+        - SCHEDULE_TAG
+      summary: updateScheduleByWorkflowDefinitionCode
+      description: UPDATE_SCHEDULE_BY_WORKFLOW_DEFINITION_CODE_NOTES
+      operationId: updateScheduleByWorkflowDefinitionCode
+      parameters:
+        - $ref: '#/components/parameters/projectCode'
+        - name: code
+          in: path
+          description: WORKFLOW_DEFINITION_CODE
+          required: true
+          schema:
+            type: integer
+            format: int64
+          example: 12345678
+        - name: schedule
+          in: query
+          description: SCHEDULE
+          required: true
+          schema:
+            type: string
+          example: "{'startTime':'2019-06-10 00:00:00','endTime':'2019-06-13 00:00:00','crontab':'0 0 3/6 * * ? *'}"
+        - name: warningType
+          in: query
+          description: WARNING_TYPE
+          required: false
+          schema:
+            $ref: '#/components/schemas/WarningType'
+            default: NONE
+        - name: warningGroupId
+          in: query
+          description: WARNING_GROUP_ID
+          required: false
+          schema:
+            type: integer
+            format: int32
+          example: 100
+        - name: failureStrategy
+          in: query
+          description: FAILURE_STRATEGY
+          required: false
+          schema:
+            $ref: '#/components/schemas/FailureStrategy'
+            default: END
+        - name: workerGroup
+          in: query
+          description: WORKER_GROUP
+          required: false
+          schema:
+            type: string
+            default: default
+          example: default
+        - name: tenantCode
+          in: query
+          description: TENANT_CODE
+          required: false
+          schema:
+            type: string
+            default: default
+          example: default
+        - name: environmentCode
+          in: query
+          description: ENVIRONMENT_CODE
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: -1
+        - name: workflowInstancePriority
+          in: query
+          description: WORKFLOW_INSTANCE_PRIORITY
+          required: false
+          schema:
+            $ref: '#/components/schemas/Priority'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultSchedule'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+components:
+  securitySchemes:
+    token:
+      type: apiKey
+      in: header
+      name: token
+      description: DolphinScheduler access token
+  parameters:
+    projectCode:
+      name: projectCode
+      in: path
+      description: PROJECT_CODE
+      required: true
+      schema:
+        type: integer
+        format: int64
+    scheduleId:
+      name: id
+      in: path
+      description: SCHEDULE_ID
+      required: true
+      schema:
+        type: integer
+        format: int32
+      example: 100
+  responses:
+    Unauthorized:
+      description: Unauthorized
+  schemas:
+    WarningType:
+      type: string
+      enum:
+        - NONE
+        - SUCCESS
+        - FAILURE
+        - ALL
+    FailureStrategy:
+      type: string
+      enum:
+        - END
+        - CONTINUE
+    Priority:
+      type: string
+      enum:
+        - HIGHEST
+        - HIGH
+        - MEDIUM
+        - LOW
+        - LOWEST
+    ReleaseState:
+      type: string
+      enum:
+        - OFFLINE
+        - ONLINE
+    ScheduleMissedFirePolicy:
+      type: string
+      enum:
+        - SKIP_MISSED
+        - FIRE_ONCE_NOW
+        - FIRE_ALL_MISSED
+    Result:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        msg:
+          type: string
+        data: {}
+        success:
+          type: boolean
+        failed:
+          type: boolean
+    ResultSchedule:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/Schedule'
+        success:
+          type: boolean
+        failed:
+          type: boolean
+    ResultBoolean:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        msg:
+          type: string
+        data:
+          type: boolean
+        success:
+          type: boolean
+        failed:
+          type: boolean
+    ResultListString:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        msg:
+          type: string
+        data:
+          type: array
+          items:
+            type: string
+        success:
+          type: boolean
+        failed:
+          type: boolean
+    ResultListScheduleVO:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        msg:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScheduleVO'
+        success:
+          type: boolean
+        failed:
+          type: boolean
+    ResultPageInfoScheduleVO:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/PageInfoScheduleVO'
+        success:
+          type: boolean
+        failed:
+          type: boolean
+    PageInfoScheduleVO:
+      type: object
+      properties:
+        totalList:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScheduleVO'
+        total:
+          type: integer
+          format: int32
+        totalPage:
+          type: integer
+          format: int32
+        pageSize:
+          type: integer
+          format: int32
+        currentPage:
+          type: integer
+          format: int32
+        pageNo:
+          type: integer
+          format: int32
+    Schedule:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        workflowDefinitionCode:
+          type: integer
+          format: int64
+        workflowDefinitionName:
+          type: string
+        projectName:
+          type: string
+        definitionDescription:
+          type: string
+        startTime:
+          type: string
+        endTime:
+          type: string
+        timezoneId:
+          type: string
+        crontab:
+          type: string
+        missedFirePolicy:
+          $ref: '#/components/schemas/ScheduleMissedFirePolicy'
+        failureStrategy:
+          $ref: '#/components/schemas/FailureStrategy'
+        warningType:
+          $ref: '#/components/schemas/WarningType'
+        createTime:
+          type: string
+        updateTime:
+          type: string
+        userId:
+          type: integer
+          format: int32
+        userName:
+          type: string
+        releaseState:
+          $ref: '#/components/schemas/ReleaseState'
+        warningGroupId:
+          type: integer
+          format: int32
+        workflowInstancePriority:
+          $ref: '#/components/schemas/Priority'
+        workerGroup:
+          type: string
+        tenantCode:
+          type: string
+        environmentCode:
+          type: integer
+          format: int64
+        environmentName:
+          type: string
+    ScheduleVO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        workflowDefinitionCode:
+          type: integer
+          format: int64
+        workflowDefinitionName:
+          type: string
+        projectName:
+          type: string
+        definitionDescription:
+          type: string
+        startTime:
+          type: string
+        endTime:
+          type: string
+        timezoneId:
+          type: string
+        crontab:
+          type: string
+        missedFirePolicy:
+          $ref: '#/components/schemas/ScheduleMissedFirePolicy'
+        failureStrategy:
+          $ref: '#/components/schemas/FailureStrategy'
+        warningType:
+          $ref: '#/components/schemas/WarningType'
+        createTime:
+          type: string
+        updateTime:
+          type: string
+        userId:
+          type: integer
+          format: int32
+        userName:
+          type: string
+        releaseState:
+          $ref: '#/components/schemas/ReleaseState'
+        warningGroupId:
+          type: integer
+          format: int32
+        workflowInstancePriority:
+          $ref: '#/components/schemas/Priority'
+        workerGroup:
+          type: string
+        tenantCode:
+          type: string
+        environmentCode:
+          type: integer
+          format: int64
+        environmentName:
+          type: string
