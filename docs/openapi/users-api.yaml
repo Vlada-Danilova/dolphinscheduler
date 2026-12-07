@@ -1,0 +1,411 @@
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+
+openapi: 3.1.0
+info:
+  title: Apache DolphinScheduler Api Docs
+  description: Apache DolphinScheduler Api Docs
+  # The API server reads the version from the t_ds_version table at runtime.
+  version: 3.3.0
+servers:
+  - url: http://localhost:12345/dolphinscheduler
+security:
+  - token: []
+tags:
+  - name: USERS_TAG
+paths:
+  /users/create:
+    post:
+      tags:
+        - USERS_TAG
+      summary: createUser
+      description: CREATE_USER_NOTES
+      operationId: createUser
+      parameters:
+        - $ref: '#/components/parameters/userName'
+        - $ref: '#/components/parameters/userPassword'
+        - $ref: '#/components/parameters/tenantId'
+        - $ref: '#/components/parameters/queue'
+        - $ref: '#/components/parameters/email'
+        - $ref: '#/components/parameters/phone'
+        - $ref: '#/components/parameters/state'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultUser'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /users/list-paging:
+    get:
+      tags:
+        - USERS_TAG
+      summary: queryUserList
+      description: QUERY_USER_LIST_NOTES
+      operationId: queryUserList
+      parameters:
+        - $ref: '#/components/parameters/pageNo'
+        - $ref: '#/components/parameters/pageSize'
+        - $ref: '#/components/parameters/searchVal'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultPageInfoUser'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /users/update:
+    post:
+      tags:
+        - USERS_TAG
+      summary: updateUser
+      description: UPDATE_USER_NOTES
+      operationId: updateUser
+      parameters:
+        - $ref: '#/components/parameters/userId'
+        - $ref: '#/components/parameters/userName'
+        - $ref: '#/components/parameters/userPassword'
+        - $ref: '#/components/parameters/tenantId'
+        - $ref: '#/components/parameters/queue'
+        - $ref: '#/components/parameters/email'
+        - $ref: '#/components/parameters/phone'
+        - $ref: '#/components/parameters/state'
+        - $ref: '#/components/parameters/timeZone'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultUser'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /users/delete:
+    post:
+      tags:
+        - USERS_TAG
+      summary: delUserById
+      description: DELETE_USER_BY_ID_NOTES
+      operationId: delUserById
+      parameters:
+        - $ref: '#/components/parameters/userId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultVoid'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /users/get-user-info:
+    get:
+      tags:
+        - USERS_TAG
+      summary: getUserInfo
+      description: GET_USER_INFO_NOTES
+      operationId: getUserInfo
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultUser'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /users/verify-user-name:
+    get:
+      tags:
+        - USERS_TAG
+      summary: verifyUserName
+      description: VERIFY_USER_NAME_NOTES
+      operationId: verifyUserName
+      parameters:
+        - $ref: '#/components/parameters/userName'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /users/register:
+    post:
+      tags:
+        - USERS_TAG
+      summary: registerUser
+      description: REGISTER_USER_NOTES
+      operationId: registerUser
+      # /users/register is excluded from the login interceptor (AppConfiguration).
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/userName'
+        - $ref: '#/components/parameters/userPassword'
+        - $ref: '#/components/parameters/repeatPassword'
+        - $ref: '#/components/parameters/email'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultUser'
+components:
+  securitySchemes:
+    token:
+      type: apiKey
+      in: header
+      name: token
+      description: DolphinScheduler access token
+  parameters:
+    userId:
+      name: id
+      in: query
+      description: USER_ID
+      required: true
+      schema:
+        type: integer
+        format: int32
+      example: 100
+    userName:
+      name: userName
+      in: query
+      description: USER_NAME
+      required: true
+      schema:
+        type: string
+    userPassword:
+      name: userPassword
+      in: query
+      description: USER_PASSWORD
+      required: true
+      schema:
+        type: string
+    repeatPassword:
+      name: repeatPassword
+      in: query
+      description: REPEAT_PASSWORD
+      required: true
+      schema:
+        type: string
+    tenantId:
+      name: tenantId
+      in: query
+      description: TENANT_ID
+      required: true
+      schema:
+        type: integer
+        format: int32
+      example: 100
+    queue:
+      name: queue
+      in: query
+      description: QUEUE
+      required: false
+      schema:
+        type: string
+        default: ''
+    email:
+      name: email
+      in: query
+      description: EMAIL
+      required: true
+      schema:
+        type: string
+    phone:
+      name: phone
+      in: query
+      description: PHONE
+      required: false
+      schema:
+        type: string
+    state:
+      name: state
+      # The annotation says required = false, but Spring cannot bind a missing value to the primitive int.
+      in: query
+      description: STATE
+      required: true
+      schema:
+        type: integer
+        format: int32
+      example: 1
+    timeZone:
+      name: timeZone
+      in: query
+      required: false
+      schema:
+        type: string
+      example: Asia/Shanghai
+    pageNo:
+      name: pageNo
+      in: query
+      description: PAGE_NO
+      required: true
+      schema:
+        type: integer
+        format: int32
+      example: 1
+    pageSize:
+      name: pageSize
+      in: query
+      description: PAGE_SIZE
+      required: true
+      schema:
+        type: integer
+        format: int32
+      example: 10
+    searchVal:
+      name: searchVal
+      in: query
+      description: SEARCH_VAL
+      required: false
+      schema:
+        type: string
+  responses:
+    Unauthorized:
+      description: Unauthorized
+  schemas:
+    UserType:
+      type: string
+      enum:
+        - ADMIN_USER
+        - GENERAL_USER
+    Result:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        msg:
+          type: string
+        data:
+          description: verifyUserName leaves it empty.
+        success:
+          type: boolean
+        failed:
+          type: boolean
+    ResultVoid:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        msg:
+          type: string
+        data:
+          type: 'null'
+        success:
+          type: boolean
+        failed:
+          type: boolean
+    ResultUser:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/User'
+        success:
+          type: boolean
+        failed:
+          type: boolean
+    ResultPageInfoUser:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/PageInfoUser'
+        success:
+          type: boolean
+        failed:
+          type: boolean
+    PageInfoUser:
+      type: object
+      properties:
+        totalList:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+        total:
+          type: integer
+          format: int32
+        totalPage:
+          type: integer
+          format: int32
+        pageSize:
+          type: integer
+          format: int32
+        currentPage:
+          type: integer
+          format: int32
+        pageNo:
+          type: integer
+          format: int32
+    User:
+      type: object
+      description: The userPassword field has @JsonIgnore and is never in a response.
+      properties:
+        id:
+          type: integer
+          format: int32
+        userName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        userType:
+          $ref: '#/components/schemas/UserType'
+        tenantId:
+          type: integer
+          format: int32
+        state:
+          type: integer
+          format: int32
+        tenantCode:
+          type: string
+        queueName:
+          type: string
+        alertGroup:
+          type: string
+        queue:
+          type: string
+        timeZone:
+          type: string
+        createTime:
+          type: string
+          description: Written with spring.jackson.date-format, yyyy-MM-dd HH:mm:ss.
+          example: '2024-01-01 12:00:00'
+        updateTime:
+          type: string
+          description: Written with spring.jackson.date-format, yyyy-MM-dd HH:mm:ss.
+          example: '2024-01-01 12:00:00'
