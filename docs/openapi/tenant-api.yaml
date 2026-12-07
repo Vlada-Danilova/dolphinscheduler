@@ -1,0 +1,325 @@
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+
+openapi: 3.1.0
+info:
+  title: Apache DolphinScheduler Api Docs
+  description: Apache DolphinScheduler Api Docs
+  # The API server reads the version from the t_ds_version table at runtime.
+  version: 3.3.0
+servers:
+  - url: http://localhost:12345/dolphinscheduler
+security:
+  - token: []
+tags:
+  - name: TENANT_TAG
+paths:
+  /tenants:
+    get:
+      tags:
+        - TENANT_TAG
+      summary: queryTenantListPaging
+      description: QUERY_TENANT_LIST_PAGING_NOTES
+      operationId: queryTenantListPaging
+      parameters:
+        - $ref: '#/components/parameters/searchVal'
+        - $ref: '#/components/parameters/pageNo'
+        - $ref: '#/components/parameters/pageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultPageInfoTenant'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags:
+        - TENANT_TAG
+      summary: createTenant
+      description: CREATE_TENANT_NOTES
+      operationId: createTenant
+      parameters:
+        - $ref: '#/components/parameters/tenantCode'
+        - $ref: '#/components/parameters/tenantName'
+        - $ref: '#/components/parameters/queueId'
+        - $ref: '#/components/parameters/description'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultTenant'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /tenants/{id}:
+    put:
+      tags:
+        - TENANT_TAG
+      summary: updateTenant
+      description: UPDATE_TENANT_NOTES
+      operationId: updateTenant
+      parameters:
+        - $ref: '#/components/parameters/tenantId'
+        - $ref: '#/components/parameters/tenantCode'
+        - $ref: '#/components/parameters/tenantName'
+        - $ref: '#/components/parameters/queueId'
+        - $ref: '#/components/parameters/description'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultTenant'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags:
+        - TENANT_TAG
+      summary: deleteTenantById
+      description: DELETE_TENANT_NOTES
+      operationId: deleteTenantById
+      parameters:
+        - $ref: '#/components/parameters/tenantId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultBoolean'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /tenants/list:
+    get:
+      tags:
+        - TENANT_TAG
+      summary: queryTenantList
+      description: QUERY_TENANT_LIST_NOTES
+      operationId: queryTenantList
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultListTenant'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /tenants/verify-tenant-code:
+    get:
+      tags:
+        - TENANT_TAG
+      summary: verifyTenantCode
+      description: VERIFY_TENANT_CODE_NOTES
+      operationId: verifyTenantCode
+      parameters:
+        - $ref: '#/components/parameters/tenantCode'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultBoolean'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+components:
+  securitySchemes:
+    token:
+      type: apiKey
+      in: header
+      name: token
+      description: DolphinScheduler access token
+  parameters:
+    tenantId:
+      name: id
+      in: path
+      description: TENANT_ID
+      required: true
+      schema:
+        type: integer
+        format: int32
+      example: 100
+    tenantCode:
+      name: tenantCode
+      in: query
+      description: TENANT_CODE
+      required: true
+      schema:
+        type: string
+    tenantName:
+      name: tenantName
+      in: query
+      description: TENANT_NAME
+      required: true
+      schema:
+        type: string
+    queueId:
+      name: queueId
+      in: query
+      description: QUEUE_ID
+      required: true
+      schema:
+        type: integer
+        format: int32
+      example: 100
+    description:
+      name: description
+      in: query
+      description: TENANT_DESC
+      required: false
+      schema:
+        type: string
+    searchVal:
+      name: searchVal
+      in: query
+      description: SEARCH_VAL
+      required: false
+      schema:
+        type: string
+    pageNo:
+      name: pageNo
+      in: query
+      description: PAGE_NO
+      required: true
+      schema:
+        type: integer
+        format: int32
+      example: 1
+    pageSize:
+      name: pageSize
+      in: query
+      description: PAGE_SIZE
+      required: true
+      schema:
+        type: integer
+        format: int32
+      example: 20
+  responses:
+    Unauthorized:
+      description: Unauthorized
+  schemas:
+    ResultTenant:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/Tenant'
+        success:
+          type: boolean
+        failed:
+          type: boolean
+    ResultBoolean:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        msg:
+          type: string
+        data:
+          type: boolean
+        success:
+          type: boolean
+        failed:
+          type: boolean
+    ResultListTenant:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        msg:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tenant'
+        success:
+          type: boolean
+        failed:
+          type: boolean
+    ResultPageInfoTenant:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        msg:
+          type: string
+        data:
+          $ref: '#/components/schemas/PageInfoTenant'
+        success:
+          type: boolean
+        failed:
+          type: boolean
+    PageInfoTenant:
+      type: object
+      properties:
+        totalList:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tenant'
+        total:
+          type: integer
+          format: int32
+        totalPage:
+          type: integer
+          format: int32
+        pageSize:
+          type: integer
+          format: int32
+        currentPage:
+          type: integer
+          format: int32
+        pageNo:
+          type: integer
+          format: int32
+    Tenant:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        tenantCode:
+          type: string
+        tenantName:
+          type: string
+        description:
+          type: string
+        queueId:
+          type: integer
+          format: int32
+        queueName:
+          type: string
+        createTime:
+          type: string
+          description: Written with spring.jackson.date-format, yyyy-MM-dd HH:mm:ss.
+          example: '2024-01-01 12:00:00'
+        updateTime:
+          type: string
+          description: Written with spring.jackson.date-format, yyyy-MM-dd HH:mm:ss.
+          example: '2024-01-01 12:00:00'
